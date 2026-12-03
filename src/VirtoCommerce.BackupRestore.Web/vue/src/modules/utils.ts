@@ -1,19 +1,14 @@
-import { readableSize } from "@vc-shell/framework";
+import { absoluteUrl, downloadFile, readableSize } from "@vc-shell/framework";
 
 // The api client already puts the server's message into the Error
 export const errorText = (e: unknown) => (e as Error)?.message ?? String(e);
 
 export const formatSize = (bytes?: number) => (bytes == null ? "" : readableSize(bytes));
 
-// A download through a temporary link. The platform returns its own urls relative to its root
-// ("api/platform/export/download/..."), not to this app.
+// The platform returns its own urls relative to its root ("api/platform/export/download/..."), not to this app.
+// A name keeps it a download in place; the server's file name still wins.
 export function download(url: string, name = "") {
-  const link = document.createElement("a");
-  link.href = new URL(url, `${location.origin}/`).href;
-  link.download = name;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  downloadFile({ url: absoluteUrl(url), name: name || url.split("/").pop() });
 }
 
 // The optional platform sections of a backup (its manifest says which it holds)
